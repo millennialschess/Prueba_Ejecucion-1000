@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>TEST 1000+ ENCUENTRE EL MEJOR MOVIMIENTO</title>
+    <style>
+        /* RESET Y VARIABLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --success-color: #2ecc71;
+            --success-dark: #27ae60;
+            --danger-color: #e74c3c;
+            --danger-dark: #c0392b;
+            --warning-color: #f39c12;
+            --dark-bg: #2c3e50;
+            --light-bg: #f8f9fa;
+            --border-radius: 10px;
+            --box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            --selected-square: rgba(52, 152, 219, 0.5);
+            --valid-move: rgba(46, 204, 113, 0.3);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--dark-bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        /* TIPOGRAFÍA RESPONSIVE */
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: clamp(1.2rem, 5vw, 2rem);
+            line-height: 1.3;
+            word-break: break-word;
+        }
+        
+        /* SELECTOR DE PROBLEMA RESPONSIVE */
+        .problem-selector {
+            background: #e8f4f8;
+            padding: clamp(15px, 3vw, 20px);
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .problem-selector h3 {
+            color: var(--dark-bg);
+            margin-bottom: 15px;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+        }
+        
+        .selector-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .selector-controls input {
+            padding: 10px;
+            border: 2px solid var(--primary-color);
+            border-radius: 5px;
+            width: 80px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .selector-controls span {
+            font-size: clamp(14px, 3vw, 16px);
+            color: var(--dark-bg);
+        }
+        
+        .selector-controls strong {
+            color: var(--primary-color);
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+        }
+        
+        .selector-controls button {
+            padding: 12px 20px;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            flex: 1 1 auto;
+        }
+        
+        .selector-controls button:hover {
+            background: var(--success-dark);
+        }
+        
+        .selector-info {
+            margin-top: 10px;
+            color: var(--dark-bg);
+            font-size: clamp(13px, 2.5vw, 15px);
+        }
+        
+        /* ÁREA DE JUEGO RESPONSIVE */
+        .game-area {
+            display: none;
+        }
+        
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        #chessboard {
+            width: min(500px, 90vw);
+            height: min(500px, 90vw);
+            border: 2px solid #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        
+        /* Estilos para resaltar casillas seleccionadas */
+        .square-selected {
+            background-color: var(--selected-square) !important;
+        }
+        
+        .square-valid {
+            background-color: var(--valid-move) !important;
+            cursor: pointer;
+        }
+        
+        .square-valid:hover {
+            background-color: rgba(46, 204, 113, 0.5) !important;
+        }
+        
+        .timer-container {
+            width: 100%;
+            max-width: min(500px, 90vw);
+            text-align: center;
+        }
+        
+        .timer-label {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .timer {
+            font-size: clamp(2rem, 10vw, 2.5rem);
+            padding: 10px 15px;
+            background: #34495e;
+            color: white;
+            border-radius: 8px;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+        
+        .progress-mini {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            color: var(--dark-bg);
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .user-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: 600;
+            flex: 1 1 auto;
+            min-width: 120px;
+        }
+        
+        .button.end {
+            background: var(--danger-color);
+        }
+        
+        .button.end:hover {
+            background: var(--danger-dark);
+        }
+        
+        /* MODAL RESPONSIVE */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 10px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: clamp(20px, 5vw, 30px);
+            border-radius: 10px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 {
+            color: var(--dark-bg);
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+        }
+        
+        .tip-box {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 5px;
+            padding: 12px;
+            margin: 15px 0;
+            color: #856404;
+            font-size: clamp(14px, 3vw, 15px);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .stats-table {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .stats-table h4 {
+            color: var(--dark-bg);
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+            font-size: clamp(1rem, 3.5vw, 1.1rem);
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            font-size: clamp(14px, 3vw, 15px);
+        }
+        
+        .percentage { color: var(--success-color); font-weight: bold; }
+        .percentage.medium { color: var(--warning-color); }
+        .percentage.low { color: var(--danger-color); }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .modal-buttons button {
+            min-width: 120px;
+        }
+        
+        .message-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--warning-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: clamp(14px, 4vw, 16px);
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 2000;
+            display: none;
+            animation: slideDown 0.3s ease;
+            white-space: nowrap;
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        @keyframes slideDown {
+            from { top: -100px; }
+            to { top: 20px; }
+        }
+        
+        /* ESTILOS PARA EL RESULTADO A COPIAR */
+        .result-box {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 14px;
+            word-break: break-all;
+            border: 2px solid #3498db;
+        }
+        
+        .copy-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 0;
+            width: 100%;
+        }
+        
+        .copy-button:hover {
+            background: #2980b9;
+        }
+        
+        .email-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            border: 2px dashed #3498db;
+        }
+        
+        .email-info p {
+            margin: 5px 0;
+            color: #2c3e50;
+        }
+        
+        .email-address {
+            font-size: 18px;
+            font-weight: bold;
+            color: #3498db;
+            word-break: break-all;
+        }
+        
+        /* MEJORAS TÁCTILES PARA MÓVIL */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .selector-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .selector-controls input {
+                width: 100%;
+            }
+            
+            .user-controls {
+                flex-direction: column;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                padding: 15px;
+            }
+            
+            /* Aumentar área táctil para botones en móvil */
+            .button,
+            .selector-controls button {
+                min-height: 48px;
+                padding: 14px 20px;
+            }
+            
+            /* Mejorar scroll en móvil */
+            .stats-table {
+                max-height: 300px;
+                overflow-y: auto;
+            }
+            
+            .email-address {
+                font-size: 16px;
+            }
+        }
+        
+        /* Ajustes para pantallas muy pequeñas */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.1rem;
+            }
+            
+            .timer {
+                font-size: 2rem;
+            }
+            
+            .modal h2 {
+                font-size: 1.2rem;
+            }
+            
+            .result-box {
+                font-size: 12px;
+            }
+        }
+        
+        /* Orientación landscape en móvil */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .board-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            #chessboard {
+                width: min(400px, 50vh);
+                height: min(400px, 50vh);
+            }
+            
+            .timer-container {
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="message-banner" id="messageBanner"></div>
+
+    <div class="container">
+        <h1>♜ TEST 1000+: ENCUENTRE EL MEJOR MOVIMIENTO ♞</h1>
+        
+        <!-- SELECTOR DE PROBLEMA INICIAL -->
+        <div id="problemSelector">
+            <div class="problem-selector">
+                <h3>🎯 Selecciona el problema inicial</h3>
+                <div class="selector-controls">
+                    <input type="number" id="startProblemInput" min="1" value="1">
+                    <span>de <strong id="totalProblemsDisplay">0</strong> problemas disponibles</span>
+                    <button onclick="startSession()">Comenzar Entrenamiento</button>
+                </div>
+                <div class="selector-info" id="lastProblemInfo">
+                    <!-- Se llena automáticamente -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- ÁREA DE JUEGO -->
+        <div class="game-area" id="gameArea">
+            <div class="board-container">
+                <div id="chessboard"></div>
+                
+                <div class="timer-container">
+                    <div class="timer-label">Tiempo restante total</div>
+                    <div class="timer" id="timerDisplay">20:00</div>
+                </div>
+                
+                <div class="progress-mini" id="progressMini">
+                    Problema <span id="currentProblem">0</span>/<span id="totalProblems">0</span> · 
+                    Intento: <span id="attemptsLeft">1</span>
+                </div>
+                
+                <div class="user-controls">
+                    <button class="button end" onclick="endSession()">🏁 Finalizar Sesión</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal de Estadísticas Finales -->
+        <div class="modal" id="finalStatsModal">
+            <div class="modal-content">
+                <h2>📊 Estadísticas de la Sesión</h2>
+                <div id="finalStatsContent"></div>
+                
+                <!-- Sección para enviar resultados por email -->
+                <div class="email-info">
+                    <p>📧 Para enviar tus resultados, copia el texto de abajo y pégalo en un correo electrónico a:</p>
+                    <p class="email-address">quizacademiamillennials@gmail.com</p>
+                </div>
+                
+                <div class="modal-buttons">
+                    <button class="button" onclick="closeModal()">Cerrar</button>
+                    <button class="button end" onclick="startNewSession()">Nueva Sesión</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css" />
+
+    <script>
+        // =================================================================
+        // CONFIGURACIÓN
+        // =================================================================
+        
+        // Tiempo total para resolver TODOS los 15 ejercicios (20 minutos = 1200 segundos)
+        const TOTAL_TIME = 1200; // 20 minutos en segundos
+        
+        // Número de intentos por ejercicio (solamente 1)
+        const MAX_ATTEMPTS = 1;
+        
+        // Tiempo de espera antes del primer movimiento automático
+        const FIRST_MOVE_DELAY = 2000; // 2 segundos en milisegundos
+        
+        // =================================================================
+        // VARIABLES GLOBALES
+        // =================================================================
+        let board = null;
+        let game = null;
+        let problemData = [];
+        let currentIndex = 0;
+        let userColor = 'w';
+        let attempts = 0;
+        let firstMoveMade = false;
+        let problemCompleted = false;
+        let timerInterval = null;
+        let timeLeft = TOTAL_TIME;
+        let sessionId = 1;
+        let currentSessionResults = [];
+        let waitingForUndo = false;
+        
+        // Variables para el modo táctil (selección)
+        let selectedSquare = null;
+        let validMoves = [];
+        
+        // Estadísticas acumuladas
+        let sessions = JSON.parse(localStorage.getItem('chessSessions')) || [];
+        let cumulativeStats = { first: 0, second: 0, third: 0, failed: 0, total: 0 };
+        
+        // Variable para almacenar el nombre del estudiante
+        let studentName = "";
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            game = new Chess();
+            loadCumulativeStats();
+            loadProblems();
+            
+            // Pedir nombre del estudiante al inicio
+            studentName = prompt("Por favor, ingresa tu nombre completo:", "Estudiante");
+            if (!studentName) studentName = "Anónimo";
+            
+            // Mostrar el selector de problemas directamente
+            document.getElementById('totalProblemsDisplay').textContent = problemData.length;
+            checkLastProblem();
+        });
+
+        function showBanner(message, isError = false) {
+            let banner = document.getElementById('messageBanner');
+            banner.textContent = message;
+            banner.style.background = isError ? '#e74c3c' : '#f39c12';
+            banner.style.display = 'block';
+            
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 2000);
+        }
+
+        function loadCumulativeStats() {
+            sessions.forEach(session => {
+                session.results.forEach(result => {
+                    if (result.attempts === 1) cumulativeStats.first++;
+                    else if (result.attempts === 2) cumulativeStats.second++;
+                    else if (result.attempts === 3) cumulativeStats.third++;
+                    else cumulativeStats.failed++;
+                    cumulativeStats.total++;
+                });
+            });
+        }
+
+        function checkLastProblem() {
+            if (sessions.length > 0) {
+                let lastSession = sessions[sessions.length - 1];
+                if (lastSession.results.length > 0) {
+                    let lastProblem = Math.max(...lastSession.results.map(r => r.problem));
+                    if (lastProblem < problemData.length) {
+                        document.getElementById('lastProblemInfo').innerHTML = 
+                            `💡 Último problema resuelto: <strong>${lastProblem}</strong>. 
+                             ¿Quieres continuar desde el <a href="#" onclick="setStartProblem(${lastProblem + 1})">problema ${lastProblem + 1}</a>?`;
+                    }
+                }
+            }
+        }
+
+        function setStartProblem(problemNum) {
+            document.getElementById('startProblemInput').value = problemNum;
+        }
+
+        function startSession() {
+            let startProblem = parseInt(document.getElementById('startProblemInput').value);
+            
+            if (isNaN(startProblem) || startProblem < 1) {
+                alert('Por favor, ingresa un número de problema válido');
+                return;
+            }
+            
+            if (startProblem > problemData.length) {
+                alert(`Solo hay ${problemData.length} problemas disponibles. Comenzando desde el problema 1.`);
+                startProblem = 1;
+            }
+            
+            // Ocultar selector y mostrar juego
+            document.getElementById('problemSelector').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            
+            sessionId = sessions.length + 1;
+            currentSessionResults = [];
+            
+            // Inicializar tablero si no existe
+            if (!board) {
+                initBoard(() => {
+                    loadProblem(startProblem - 1);
+                    startTimer();
+                });
+            } else {
+                loadProblem(startProblem - 1);
+                startTimer();
+            }
+        }
+
+        function initBoard(callback) {
+            board = Chessboard('chessboard', {
+                draggable: true,
+                position: 'start',
+                pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+                onDragStart: onDragStart,
+                onDrop: onDrop,
+                onMouseoutSquare: onMouseoutSquare,
+                onMouseoverSquare: onMouseoverSquare,
+                onSnapEnd: onSnapEnd
+            });
+            
+            // Añadir manejador de clics para selección táctil
+            setTimeout(() => {
+                addClickHandlers();
+            }, 500);
+            
+            if (callback) setTimeout(callback, 500);
+        }
+
+        function addClickHandlers() {
+            const squares = document.querySelectorAll('.square-55d63');
+            squares.forEach(square => {
+                // Eliminar event listeners anteriores para evitar duplicados
+                square.removeEventListener('click', handleSquareClick);
+                square.removeEventListener('touchstart', handleTouchStart);
+                
+                // Añadir nuevos event listeners
+                square.addEventListener('click', handleSquareClick);
+                square.addEventListener('touchstart', handleTouchStart);
+            });
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            handleSquareClick(e);
+        }
+
+        function handleSquareClick(event) {
+            event.preventDefault();
+            
+            if (problemCompleted || !firstMoveMade || attempts >= MAX_ATTEMPTS || waitingForUndo) {
+                clearSelection();
+                return;
+            }
+            
+            // Obtener la casilla clickeada
+            const square = event.currentTarget;
+            const squareId = square.classList[1]; // La clase con el nombre de la casilla (ej: square-55d63)
+            
+            if (!squareId) return;
+            
+            // Si no hay casilla seleccionada y hay una pieza del usuario en esa casilla
+            if (!selectedSquare) {
+                const piece = game.get(squareId);
+                if (piece && piece.color === userColor) {
+                    // Seleccionar la casilla
+                    selectSquare(squareId);
+                }
+            } else {
+                // Ya hay una casilla seleccionada - intentar mover
+                if (selectedSquare === squareId) {
+                    // Click en la misma casilla - deseleccionar
+                    clearSelection();
+                } else {
+                    // Intentar mover de la casilla seleccionada a esta
+                    makeMove(selectedSquare, squareId);
+                }
+            }
+        }
+
+        function selectSquare(square) {
+            clearSelection();
+            selectedSquare = square;
+            
+            // Resaltar la casilla seleccionada
+            const squareElement = document.querySelector(`.${square}`);
+            if (squareElement) {
+                squareElement.classList.add('square-selected');
+            }
+            
+            // Calcular y resaltar movimientos válidos
+            validMoves = game.moves({ 
+                square: square, 
+                verbose: true 
+            });
+            
+            validMoves.forEach(move => {
+                const targetElement = document.querySelector(`.${move.to}`);
+                if (targetElement) {
+                    targetElement.classList.add('square-valid');
+                }
+            });
+        }
+
+        function clearSelection() {
+            if (selectedSquare) {
+                const oldSquare = document.querySelector(`.${selectedSquare}`);
+                if (oldSquare) {
+                    oldSquare.classList.remove('square-selected');
+                }
+            }
+            
+            validMoves.forEach(move => {
+                const targetElement = document.querySelector(`.${move.to}`);
+                if (targetElement) {
+                    targetElement.classList.remove('square-valid');
+                }
+            });
+            
+            selectedSquare = null;
+            validMoves = [];
+        }
+
+        function makeMove(from, to) {
+            clearSelection();
+            
+            // Verificar si el movimiento es legal
+            const moves = game.moves({ 
+                verbose: true,
+                square: from
+            });
+            
+            const legalMove = moves.find(m => m.to === to);
+            
+            if (!legalMove) {
+                showBanner('❌ Movimiento no válido', true);
+                return;
+            }
+            
+            // Hacer el movimiento
+            let move = game.move({
+                from: from,
+                to: to,
+                promotion: 'q'
+            });
+            
+            if (!move) {
+                showBanner('❌ Error al mover', true);
+                return;
+            }
+            
+            // Actualizar tablero
+            board.position(game.fen());
+            
+            // Procesar el resultado
+            processMoveResult(move);
+        }
+
+        function onDragStart(source, piece, pos, orient) {
+            if (problemCompleted || !firstMoveMade || attempts >= MAX_ATTEMPTS || waitingForUndo) {
+                return false;
+            }
+            if (game.turn() !== userColor) {
+                return false;
+            }
+            // Limpiar selección al empezar a arrastrar
+            clearSelection();
+            return true;
+        }
+
+        function onDrop(source, target) {
+            if (problemCompleted || !firstMoveMade || attempts >= MAX_ATTEMPTS || waitingForUndo) {
+                return 'snapback';
+            }
+            if (game.turn() !== userColor) {
+                return 'snapback';
+            }
+            
+            // Hacer el movimiento
+            let move = game.move({
+                from: source,
+                to: target,
+                promotion: 'q'
+            });
+            
+            if (!move) return 'snapback';
+            
+            // Mostrar el movimiento en el tablero
+            board.position(game.fen());
+            
+            // Procesar el resultado
+            processMoveResult(move);
+        }
+
+        function onMouseoverSquare(square, piece) {
+            // Opcional: resaltar movimientos al pasar el ratón
+        }
+
+        function onMouseoutSquare(square, piece) {
+            // Opcional: quitar resaltado al salir
+        }
+
+        function onSnapEnd() {
+            board.position(game.fen());
+        }
+
+        function processMoveResult(move) {
+            let data = problemData[currentIndex];
+            let userMove = normalizeMove(move.san);
+            let correctMove = data.second_normalized || '';
+            
+            if (userMove === correctMove) {
+                // ACIERTO - Guardar resultado
+                attempts++;
+                
+                currentSessionResults.push({
+                    problem: currentIndex + 1,
+                    attempts: attempts,
+                    success: true
+                });
+                
+                if (attempts === 1) cumulativeStats.first++;
+                
+                problemCompleted = true;
+                
+                showBanner('✅ ¡Correcto!');
+                clearSelection();
+                
+                setTimeout(() => {
+                    if (currentIndex + 1 < problemData.length) {
+                        loadProblem(currentIndex + 1);
+                    } else {
+                        showFinalStats();
+                    }
+                }, 1500);
+                
+            } else {
+                // MOVIMIENTO INCORRECTO - FALLO AUTOMÁTICO (solo 1 intento)
+                attempts = MAX_ATTEMPTS; // Marcamos como intento fallido
+                
+                // FALLO - Guardar resultado
+                currentSessionResults.push({
+                    problem: currentIndex + 1,
+                    attempts: MAX_ATTEMPTS,
+                    success: false
+                });
+                
+                cumulativeStats.failed++;
+                cumulativeStats.total++;
+                
+                problemCompleted = true;
+                
+                showBanner('❌ Movimiento incorrecto', true);
+                clearSelection();
+                
+                setTimeout(() => {
+                    if (currentIndex + 1 < problemData.length) {
+                        loadProblem(currentIndex + 1);
+                    } else {
+                        showFinalStats();
+                    }
+                }, 1500);
+            }
+            
+            updateUI();
+        }
+
+        function normalizeMove(move) {
+            if (!move) return '';
+            return move.replace(/[+#]/g, '').trim();
+        }
+
+        function loadProblems() {
+            const text = `[Event "?"]
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "Mix A"]
+[Black "01"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "kQ6/8/K1n5/8/8/8/3q3B/1Q6 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284513463178458"]
+
+Nxb8+ Qxb8#
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "Mix A"]
+[Black "02"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "r1b2r1k/pppqb1pp/2n1N3/8/2B5/5N2/PP2QPPP/R4RK1 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284513752663267"]
+
+Qxe6 Bxe6
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "Mix D"]
+[Black "01"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "5r1k/1p5p/2p3p1/1n4P1/7P/1PP1N3/PK1R4/8 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284514044306675"]
+
+Nxc3 Kxc3
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "Mix D"]
+[Black "02"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "2k5/4b3/2P5/8/6B1/p6K/3r4/2R5 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284514343339270"]
+
+Kb8 c7+
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX A"]
+[Black "08"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "r2q1rk1/2p1bppp/p3p3/1pPp4/1n1PnB2/4PN2/PP2BPPP/R2QK2R w KQ - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284514683348266"]
+
+a3 Nc6
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX A"]
+[Black "05"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "r4r2/pp2npkp/4p1p1/1N1pNb2/1qBP4/8/PPP2PPP/R2Q1RK1 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284514992502074"]
+
+Qxc4 Nxc4
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX A"]
+[Black "06"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "8/8/8/8/2nbk1B1/8/3B4/4K3 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284515194209610"]
+
+Kd3 Bf5#
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX B"]
+[Black "10"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "5bk1/5p1p/p7/5p2/2N5/1Pr5/P1N1K1PP/8 w - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284515437360474"]
+
+Kd2 Bg7
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX A"]
+[Black "10"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "8/8/6k1/6P1/1p6/8/p7/2K5 w - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284515786835306"]
+
+Kb2 b3
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX E"]
+[Black "01"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "5r2/p7/2nk4/1p1p2p1/4p3/2P1Kn2/PP1RNPP1/3R4 w - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284516048704892"]
+
+gxf3 Rxf3#
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX C"]
+[Black "01"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "3r1n1k/3P3p/pp2BN2/2p1p3/P1P4q/3r2R1/1P5P/6K1 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284516343956876"]
+
+Qxf6 Rg8#
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX D"]
+[Black "06"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "5k2/8/7P/6K1/8/8/8/8 w - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284516641940892"]
+
+Kg6 Kg8
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX F"]
+[Black "05"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "8/1p6/p4K2/P6p/7k/P7/8/8 w - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284517092971950"]
+
+Kg6 Kg4
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX E"]
+[Black "03"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "7k/1p6/8/p7/2K5/8/8/8 w - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284517454947786"]
+
+Kb5 b6
+
+[Event "PROMOCIONAL"]
+[Site "?"]
+[Date "2026.02.14"]
+[Round "?"]
+[White "MIX A"]
+[Black "09"]
+[Result "*"]
+[Annotator "neira"]
+[EventDate "1898.??.??"]
+[SetUp "1"]
+[FEN "r3r3/2p1k2p/ppb2R2/2p1P2p/8/8/PPP4P/2K3R1 b - - 0 1"]
+[PlyCount "2"]
+[WhiteFideId "-1"]
+[BlackFideId "-1"]
+[GameId "2284517733828058"]
+
+Rad8 Rg7#`;
+            
+            const games = text.split('[Event').filter(g => g.trim());
+            problemData = [];
+            
+            for (let i = 0; i < games.length; i++) {
+                let gameText = '[Event' + games[i];
+                let fenMatch = gameText.match(/\[FEN "([^"]+)"\]/);
+                if (!fenMatch) continue;
+                let fen = fenMatch[1];
+                
+                let lines = gameText.split('\n');
+                let moveLine = '';
+                
+                for (let j = lines.length - 1; j >= 0; j--) {
+                    let line = lines[j].trim();
+                    if (line && !line.startsWith('[') && line.includes(' ')) {
+                        moveLine = line;
+                        break;
+                    }
+                }
+                
+                if (!moveLine) continue;
+                
+                let parts = moveLine.split(/\s+/);
+                let first = parts[0] || null;
+                let second = parts[1] || null;
+                
+                problemData.push({
+                    fen: fen,
+                    first: first,
+                    second: second,
+                    second_normalized: normalizeMove(second)
+                });
+            }
+            
+            document.getElementById('totalProblems').textContent = problemData.length;
+            document.getElementById('totalProblemsDisplay').textContent = problemData.length;
+        }
+
+        function loadProblem(index) {
+            clearSelection();
+            
+            if (index >= problemData.length) {
+                showFinalStats();
+                return;
+            }
+            
+            let data = problemData[index];
+            if (!data || !data.fen) return;
+            
+            try {
+                game.load(data.fen);
+            } catch(e) {
+                return;
+            }
+            
+            userColor = game.turn() === 'w' ? 'b' : 'w';
+            board.orientation(userColor === 'w' ? 'white' : 'black');
+            board.position(game.fen());
+            
+            currentIndex = index;
+            attempts = 0;
+            firstMoveMade = false;
+            problemCompleted = false;
+            waitingForUndo = false;
+            
+            updateUI();
+            
+            // Reasignar manejadores de clics después de cargar nueva posición
+            setTimeout(() => {
+                addClickHandlers();
+            }, 200);
+            
+            setTimeout(() => {
+                if (data.first && !problemCompleted) {
+                    try {
+                        let moveResult = game.move(data.first);
+                        if (moveResult) {
+                            firstMoveMade = true;
+                            board.position(game.fen());
+                        }
+                    } catch(e) {}
+                }
+            }, FIRST_MOVE_DELAY);
+        }
+
+        function updateUI() {
+            document.getElementById('attemptsLeft').textContent = MAX_ATTEMPTS - attempts;
+            document.getElementById('currentProblem').textContent = currentIndex + 1;
+            document.getElementById('totalProblems').textContent = problemData.length;
+            updateTimerDisplay();
+        }
+
+        function startTimer() {
+            // El timer ya está corriendo desde el inicio de la sesión
+            if (!timerInterval) {
+                timerInterval = setInterval(() => {
+                    if (!waitingForUndo) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                        
+                        if (timeLeft <= 0) {
+                            // Tiempo total agotado - finalizar sesión
+                            stopTimer();
+                            showFinalStats();
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function generateResultText() {
+            let successCount = currentSessionResults.filter(r => r.success).length;
+            let failedCount = currentSessionResults.filter(r => !r.success).length;
+            let totalTime = TOTAL_TIME - timeLeft;
+            let minutes = Math.floor(totalTime / 60);
+            let seconds = totalTime % 60;
+            
+            let text = `=== RESULTADOS DEL TEST ===\n`;
+            text += `Estudiante: ${studentName}\n`;
+            text += `Fecha: ${new Date().toLocaleString()}\n`;
+            text += `Sesión #${sessionId}\n`;
+            text += `\n--- RESUMEN ---\n`;
+            text += `Problemas acertados: ${successCount}\n`;
+            text += `Problemas fallados: ${failedCount}\n`;
+            text += `Tiempo utilizado: ${minutes}:${seconds.toString().padStart(2, '0')}\n`;
+            text += `Tiempo restante: ${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}\n`;
+            text += `\n--- DETALLE POR PROBLEMA ---\n`;
+            
+            for (let i = 0; i < problemData.length; i++) {
+                let result = currentSessionResults.find(r => r.problem === i + 1);
+                let status = "No iniciado";
+                if (result) {
+                    status = result.success ? "✅ Correcto" : "❌ Fallado";
+                }
+                text += `Problema ${i + 1}: ${status}\n`;
+            }
+            
+            text += `\n=== FIN DEL REPORTE ===`;
+            
+            return text;
+        }
+
+        function copyResultsToClipboard() {
+            const resultText = generateResultText();
+            
+            // Crear un elemento temporal para copiar
+            const textarea = document.createElement('textarea');
+            textarea.value = resultText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            alert('✅ Resultados copiados al portapapeles. Ahora pégalos en un correo y envíalo a quizacademiamillennials@gmail.com');
+        }
+
+        function showFinalStats() {
+            stopTimer();
+            clearSelection();
+            
+            // Guardar sesión
+            let session = {
+                id: sessionId,
+                date: new Date().toLocaleString(),
+                results: currentSessionResults,
+                problemCount: problemData.length,
+                studentName: studentName
+            };
+            
+            sessions.push(session);
+            localStorage.setItem('chessSessions', JSON.stringify(sessions));
+            
+            let successCount = currentSessionResults.filter(r => r.success).length;
+            let failedCount = currentSessionResults.filter(r => !r.success).length;
+            let totalTime = TOTAL_TIME - timeLeft;
+            let minutes = Math.floor(totalTime / 60);
+            let seconds = totalTime % 60;
+            
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #3498db;">Sesión #${sessionId}</h3>
+                    <p><strong>Estudiante:</strong> ${studentName}</p>
+                    <p><strong>Fecha:</strong> ${session.date}</p>
+                </div>
+            `;
+            
+            // Botón para copiar resultados
+            html += `
+                <button class="copy-button" onclick="copyResultsToClipboard()">
+                    📋 COPIAR RESULTADOS PARA ENVIAR POR EMAIL
+                </button>
+            `;
+            
+            // Mostrar el texto que se copiará (para referencia)
+            html += `
+                <div class="result-box" id="resultText">
+                    ${generateResultText().replace(/\n/g, '<br>')}
+                </div>
+            `;
+            
+            html += `<div style="margin-bottom: 20px;">
+                <h4>Resultados por Problema:</h4>
+                <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; padding: 10px;">
+            `;
+            
+            for (let i = 0; i < problemData.length; i++) {
+                let result = currentSessionResults.find(r => r.problem === i + 1);
+                let color = '#666';
+                let resultText = 'no iniciado';
+                
+                if (result) {
+                    if (result.success) {
+                        color = '#27ae60';
+                        resultText = '✅ Correcto';
+                    } else {
+                        color = '#e74c3c';
+                        resultText = '❌ Fallado';
+                    }
+                }
+                
+                html += `<div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                    <span>Problema ${i + 1}:</span>
+                    <span style="color: ${color}; font-weight: bold;">${resultText}</span>
+                </div>`;
+            }
+            
+            html += `</div></div>`;
+            
+            // Resumen de la sesión
+            html += `
+                <div style="background: #f0f0f0; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h4>Resumen de la Sesión:</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>Problemas acertados:</div><div style="color: #27ae60;">${successCount}</div>
+                        <div>Problemas fallados:</div><div style="color: #e74c3c;">${failedCount}</div>
+                        <div>Tiempo utilizado:</div><div>${minutes}:${seconds.toString().padStart(2, '0')}</div>
+                        <div>Tiempo restante:</div><div>${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('finalStatsContent').innerHTML = html;
+            document.getElementById('finalStatsModal').style.display = 'flex';
+        }
+
+        function endSession() {
+            if (confirm('¿Finalizar la sesión?')) showFinalStats();
+        }
+
+        function closeModal() {
+            document.getElementById('finalStatsModal').style.display = 'none';
+        }
+
+        function startNewSession() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
